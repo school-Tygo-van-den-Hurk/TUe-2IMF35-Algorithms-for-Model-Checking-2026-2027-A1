@@ -14,12 +14,12 @@ const EXAMPLE_INPUT: &'static str = r##"des (0,12,10)
 
 #[cfg(test)]
 mod states_parser_tests {
-    use tue_2imf35_a1::states::Parser;
+    use tue_2imf35_a1::states::StateMachine;
     use super::EXAMPLE_INPUT;
 
     #[test]
     fn test_parser() {
-        if let Err(err) = Parser::parse(EXAMPLE_INPUT) {
+        if let Err(err) = StateMachine::parse(EXAMPLE_INPUT) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
