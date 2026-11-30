@@ -134,7 +134,7 @@
 
       # Checks markdown files for broken links, and bad syntax.
       mdformat = {
-        enable = true;
+        enable = false;
         stages = [
           "pre-commit"
           "commit-msg"

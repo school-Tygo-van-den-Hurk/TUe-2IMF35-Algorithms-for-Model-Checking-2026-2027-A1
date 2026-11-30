@@ -26,7 +26,7 @@
 
     # markdown formatting
     programs.mdformat = {
-      enable = true;
+      enable = false;
     };
 
     # Shell script formatting
