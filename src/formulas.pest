@@ -7,12 +7,29 @@ action = { ASCII_ALPHA_LOWER ~ (ASCII_ALPHA_LOWER | ASCII_DIGIT)* }
 /// An identifier for a fixed point.
 fixed_point = { ASCII_ALPHA_UPPER }
 
+/// The constant `False`.
+False = { "false" }
+
+/// The constant `true`.
+True = { "true" }
+
+/// An and expression `&&`.
+and = { "(" ~ " "* ~ expression ~ " "* ~ "&&" ~ " "* ~ expression ~ " "* ~ ")" }
+
+/// An and expression `||`.
+or = { "(" ~ " "* ~ expression ~ " "* ~ "||" ~ " "* ~ expression ~ " "* ~ ")" }
+
+/// The diamond modality: `<action>formula`.
+diamond = { "<" ~ " "* ~ action ~ " "* ~ ">" ~ " "* ~ expression }
+
+/// The box modality: `[action]formula`. Called square because of rusts use of box.
+square = { "[" ~ " "* ~ action ~ " "* ~ "]" ~ " "* ~ expression }
+
+mu = { "mu" ~ " "+ ~ fixed_point ~ "." ~ " "* ~ expression }
+
+nu = { "nu" ~ " "+ ~ fixed_point ~ "." ~ " "* ~ expression }
+
 /// An expression which may contain sub-expressions.
-expression = { "true" | "false" | fixed_point 
-    | "(" ~ " "* ~ expression ~ " "* ~ "&&" ~ " "* ~ expression ~ " "* ~ ")"
-    | "(" ~ " "* ~ expression ~ " "* ~ "||" ~ " "* ~ expression ~ " "* ~ ")"
-    | "<" ~ " "* ~ action ~ " "* ~ ">" ~ " "* ~ expression
-    | "[" ~ " "* ~ action ~ " "* ~ "]" ~ " "* ~ expression
-    | "mu" ~ " "+ ~ fixed_point ~ "." ~ " "* ~ expression
-    | "nu" ~ " "+ ~ fixed_point ~ "." ~ " "* ~ expression
+expression = { True | False | fixed_point
+    | and | or | diamond | square | mu | nu
 }
