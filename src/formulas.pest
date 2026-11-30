@@ -1,0 +1,18 @@
+/// The main parser
+main = { SOI ~ " "* ~ expression ~ " "* ~ EOI }
+
+/// An identifier for an action.
+action = { ASCII_ALPHA_LOWER ~ (ASCII_ALPHA_LOWER | ASCII_DIGIT)* }
+
+/// An identifier for a fixed point.
+fixed_point = { ASCII_ALPHA_UPPER }
+
+/// An expression which may contain sub-expressions.
+expression = { "true" | "false" | fixed_point 
+    | "(" ~ " "* ~ expression ~ " "* ~ "&&" ~ " "* ~ expression ~ " "* ~ ")"
+    | "(" ~ " "* ~ expression ~ " "* ~ "||" ~ " "* ~ expression ~ " "* ~ ")"
+    | "<" ~ " "* ~ action ~ " "* ~ ">" ~ " "* ~ expression
+    | "[" ~ " "* ~ action ~ " "* ~ "]" ~ " "* ~ expression
+    | "mu" ~ " "+ ~ fixed_point ~ "." ~ " "* ~ expression
+    | "nu" ~ " "+ ~ fixed_point ~ "." ~ " "* ~ expression
+}

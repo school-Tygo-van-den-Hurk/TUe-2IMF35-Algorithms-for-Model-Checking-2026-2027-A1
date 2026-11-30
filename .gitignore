@@ -1,0 +1,9 @@
+# nix
+result
+result-*
+
+# direnv
+.direnv
+
+# Rust
+/target

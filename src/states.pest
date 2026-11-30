@@ -1,0 +1,41 @@
+/// The main grammar.
+main = {
+    SOI ~ aut_header ~ "\n" ~
+    (aut_edge ~ ("\n" ~ aut_edge)* )? ~ EOI
+}
+
+/// A number representing the first state.
+first_state = { ASCII_DIGIT+ }
+
+/// A number representing the number of transitions.
+nr_of_transitions = { ASCII_DIGIT+ }
+
+/// A number representing the number of states.
+nr_of_states = { ASCII_DIGIT+ }
+
+/// The header describing the states.
+aut_header = {
+    "des" ~ " "* ~ "(" ~ " "* ~
+        first_state ~ " "* ~ "," ~ " "* ~
+        nr_of_transitions ~ " "* ~ "," ~ " "* ~
+        nr_of_states ~ " "* ~
+    ")"
+}
+
+/// An edge between 2 states.
+aut_edge = { 
+    "(" ~ " "* ~ 
+        start_state ~ " "* ~ "," ~ " "* ~
+        label ~ " "* ~ "," ~ " "* ~
+        end_state ~ " "* ~
+    ")"
+}
+
+/// The starting state of the edge.
+start_state =  { ASCII_DIGIT+ }
+
+/// The label of the edge.
+label = { "\"" ~ (!"\"" ~ ANY)* ~ "\"" }
+
+/// The destination state of the edge.
+end_state = { ASCII_DIGIT+ }
