@@ -1,10 +1,27 @@
 {
     "cSpell.words": [
+        "cachix",
+        "convco",
+        "deadnix",
         "direnv",
+        "edolstra",
+        "gitlint",
         "Hurk",
+        "nixfmt",
+        "nixos",
+        "nixpkgs",
+        "numtide",
+        "pkgs",
+        "rustc",
+        "shellcheck",
+        "shfmt",
+        "statix",
+        "stdenv",
         "texttt",
         "thiserror",
+        "treefmt",
         "Tygo",
+        "typst",
         "visualise"
     ]
 }
