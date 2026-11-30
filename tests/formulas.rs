@@ -1,12 +1,12 @@
 #[cfg(test)]
 mod formulas_parser_tests {
-    use tue_2imf35_a1::formulas::Parser;
+    use tue_2imf35_a1::formulas::Formula;
 
     const FALSE: &'static str = "false";
     
     #[test]
     fn test_false() {
-        if let Err(err) = Parser::parse(FALSE) {
+        if let Err(err) = Formula::parse(FALSE) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -15,7 +15,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_true() {
-        if let Err(err) = Parser::parse(TRUE) {
+        if let Err(err) = Formula::parse(TRUE) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -24,7 +24,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_box() {
-        if let Err(err) = Parser::parse(BOX) {
+        if let Err(err) = Formula::parse(BOX) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -33,7 +33,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_boxes() {
-        if let Err(err) = Parser::parse(BOXES) {
+        if let Err(err) = Formula::parse(BOXES) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -42,7 +42,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_diamond() {
-        if let Err(err) = Parser::parse(DIAMOND) {
+        if let Err(err) = Formula::parse(DIAMOND) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -51,7 +51,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_diamonds() {
-        if let Err(err) = Parser::parse(DIAMONDS) {
+        if let Err(err) = Formula::parse(DIAMONDS) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -60,7 +60,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_diamonds_and_boxes() {
-        if let Err(err) = Parser::parse(DIAMONDS_AND_BOXES) {
+        if let Err(err) = Formula::parse(DIAMONDS_AND_BOXES) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -69,7 +69,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_and() {
-        if let Err(err) = Parser::parse(AND) {
+        if let Err(err) = Formula::parse(AND) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -78,7 +78,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_and_complex() {
-        if let Err(err) = Parser::parse(AND_COMPLEX) {
+        if let Err(err) = Formula::parse(AND_COMPLEX) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -87,7 +87,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_or() {
-        if let Err(err) = Parser::parse(OR) {
+        if let Err(err) = Formula::parse(OR) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -96,7 +96,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_or_complex() {
-        if let Err(err) = Parser::parse(OR_COMPLEX) {
+        if let Err(err) = Formula::parse(OR_COMPLEX) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -105,7 +105,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_nested_and_ors() {
-        if let Err(err) = Parser::parse(NESTED_AND_ORS) {
+        if let Err(err) = Formula::parse(NESTED_AND_ORS) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -114,7 +114,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_var_only() {
-        if let Err(err) = Parser::parse(VAR_ONLY) {
+        if let Err(err) = Formula::parse(VAR_ONLY) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -123,7 +123,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_mu_var_only() {
-        if let Err(err) = Parser::parse(MU_VAR_ONLY) {
+        if let Err(err) = Formula::parse(MU_VAR_ONLY) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -132,7 +132,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_mu_complex() {
-        if let Err(err) = Parser::parse(MU_COMPLEX) {
+        if let Err(err) = Formula::parse(MU_COMPLEX) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -141,7 +141,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_nu_var_only() {
-        if let Err(err) = Parser::parse(NU_VAR_ONLY) {
+        if let Err(err) = Formula::parse(NU_VAR_ONLY) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
@@ -150,7 +150,7 @@ mod formulas_parser_tests {
 
     #[test]
     fn test_nu_complex() {
-        if let Err(err) = Parser::parse(NU_COMPLEX) {
+        if let Err(err) = Formula::parse(NU_COMPLEX) {
             panic!("The parser rejected the string: {err:?}",);
         }
     }
