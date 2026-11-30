@@ -1,0 +1,8 @@
+{
+    "recommendations": [
+        "streetsidesoftware.code-spell-checker",
+        "rust-lang.rust-analyzer",
+        "pest.pest-ide-tools",
+        "jnoortheen.nix-ide",
+    ],
+}
