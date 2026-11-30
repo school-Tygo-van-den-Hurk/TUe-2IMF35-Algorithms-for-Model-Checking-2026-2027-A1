@@ -1,8 +1,5 @@
-/// The main grammar.
-main = {
-    SOI ~ aut_header ~ "\n" ~
-    (aut_edge ~ ("\n" ~ aut_edge)* )? ~ EOI
-}
+/// The main grammar for a state machine using the aldebaran format.
+main = { SOI ~ aut_header ~ ("\n" ~ aut_edge)* ~ "\n"? ~ EOI }
 
 /// A number representing the first state.
 first_state = { ASCII_DIGIT+ }
