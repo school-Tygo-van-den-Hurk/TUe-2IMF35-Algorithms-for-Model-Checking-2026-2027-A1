@@ -10,7 +10,9 @@
       formatters = builtins.attrValues config.treefmt.build.programs;
       hooks = config.pre-commit.settings.enabledPackages;
       packages = with self'.packages; [
+        rust-analyzer
         stdenv.cc
+        cargo
         rustc
         typst
         git
