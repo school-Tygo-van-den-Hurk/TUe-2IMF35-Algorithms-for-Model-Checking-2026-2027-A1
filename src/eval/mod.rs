@@ -1,9 +1,11 @@
 use crate::algo::Algorithm;
+use crate::eval::emersonlei::satisfies_emerson_lei;
+use crate::eval::naive::satisfies_naive;
+use crate::formulas::Formula;
 use crate::states::State;
 use crate::states::StateMachine;
-use crate::formulas::Formula;
-use crate::eval::naive::satisfies_naive;
 
+pub mod emersonlei;
 pub mod naive;
 
 /// Builder pattern for evaluating.
@@ -47,7 +49,9 @@ impl<'a> FormulaEvaluator<'a> {
     /// the `Formula`.
     pub fn check(self) -> bool {
         match self.algorithm {
-            Algorithm::EmersonLei => todo!(),
+            Algorithm::EmersonLei => {
+                satisfies_emerson_lei(self.state_machine, &self.formula, self.state)
+            }
             Algorithm::Naive => satisfies_naive(
                 self.state_machine,
                 &self.formula,
