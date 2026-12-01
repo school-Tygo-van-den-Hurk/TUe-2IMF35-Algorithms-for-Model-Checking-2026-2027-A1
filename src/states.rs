@@ -1,36 +1,53 @@
 use ::core::result::Result;
+use ::std::collections::HashSet;
 use ::std::hash::Hash;
 use ::pest::error::Error;
 use ::pest::iterators::Pair;
 use ::pest::iterators::Pairs;
 use ::std::collections::HashMap;
 
+/// A state in the state machine.
+pub type State = usize;
+
+/// The collection of edges between states.
+pub type Edges<'a> = HashMap<State, HashSet<(&'a str, State)>>;
+
 /// A state machine.
 #[derive(::pest_derive::Parser)]
 #[grammar = "states.pest"]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StateMachine<'a> {
-    number_of_states: usize,
+    states: HashSet<State>,
     number_of_transitions: usize,
-    initial_state: usize,
-    transitions: HashMap<usize, HashMap<&'a str, usize>>
+    initial_state: State,
+    transitions: Edges<'a>
 }
 
 impl<'a> StateMachine<'a> {
     
     /// The number of states this state machine has.
-    pub fn number_of_states(self) -> usize {
-        self.number_of_states.clone()
+    pub fn number_of_states(&self) -> usize {
+        self.states.len()
     }
 
     /// The number of transitions this state machine has.
-    pub fn number_of_transitions(self) -> usize {
-        self.number_of_transitions.clone()
+    pub fn number_of_transitions(&self) -> usize {
+        self.number_of_transitions
     }
 
     /// The initial state of this state machine.
-    pub fn initial_state(self) -> usize {
-        self.initial_state.clone()
+    pub fn initial_state(&self) -> usize {
+        self.initial_state
+    }
+
+    /// Returns the transitions in the state machine.
+    pub fn transitions(&self) -> &Edges<'a> {
+        &self.transitions
+    }
+
+    /// Returns all the states in the state machine.
+    pub fn states(&self) -> &HashSet<State> {
+        &self.states
     }
 
     /// Parse a string into a state space.
@@ -46,19 +63,18 @@ impl<'a> StateMachine<'a> {
 }
 
 fn add_transition<'a>(
-    transitions: &mut HashMap<usize, HashMap<&'a str, usize>>,
+    transitions: &mut Edges<'a>,
     transition: Pair<'a, Rule>,
 ) {
     let mut inner = transition.into_inner();
 
-    let from = inner.next().unwrap().as_str().parse::<usize>().unwrap();
-    let label = inner.next().unwrap().as_str();
-    let to = inner.next().unwrap().as_str().parse::<usize>().unwrap();
+    let from = inner.next().unwrap().as_str().parse::<State>().unwrap();
+    let label = inner.next().unwrap().as_str().trim_matches('"');
+    let to = inner.next().unwrap().as_str().parse::<State>().unwrap();
 
-    transitions
-        .entry(from)
+    transitions.entry(from)
         .or_default()
-        .insert(label, to);
+        .insert((label, to));
 }
 
 impl<'a> TryFrom<&'a str> for StateMachine<'a> {
@@ -99,8 +115,10 @@ impl<'a> TryFrom<&'a str> for StateMachine<'a> {
             }
         }
 
+        let states = (0..number_of_states).collect();
+
         Ok(Self {
-            number_of_states,
+            states,
             number_of_transitions,
             initial_state,
             transitions
@@ -143,7 +161,7 @@ mod tests {
                 );
                 
                 assert_eq!(
-                    state_machine.number_of_states,
+                    state_machine.number_of_states(),
                     number_of_states,
                     "the property 'number_of_states' did not match"
                 );
@@ -159,6 +177,33 @@ mod tests {
                     state_machine.transitions.values().map(|value| value.len()).sum(),
                     "the property 'number_of_transitions' did not match size of 'transitions'"
                 );
+
+                let transitions = HashMap::from([
+                    (0, HashSet::from([ 
+                        ("lock(p2, f2)", 1),
+                        ("lock(p1, f1)", 2)
+                    ])),
+                    (1, HashSet::from([ 
+                        ("lock(p1, f1)", 3),
+                        ("lock(p2, f1)", 4),
+                    ])),
+                    (2, HashSet::from([ 
+                        ("lock(p2, f2)", 3),
+                        ("lock(p1, f2)", 5),
+                    ])),
+                    (4, HashSet::from([ ("eat(p2)",6) ])),
+                    (5, HashSet::from([ ("eat(p1)",7) ])),
+                    (6, HashSet::from([ ("free(p2, f2)",8) ])),
+                    (7, HashSet::from([ ("free(p1, f1)",9) ])),
+                    (8, HashSet::from([ ("free(p2, f1)",0) ])),
+                    (9, HashSet::from([ ("free(p1, f2)",0) ])),
+                ]);
+                
+                assert_eq!(
+                    state_machine.transitions,
+                    transitions,
+                    "transitions do not match",
+                )
             }
         }
     }
