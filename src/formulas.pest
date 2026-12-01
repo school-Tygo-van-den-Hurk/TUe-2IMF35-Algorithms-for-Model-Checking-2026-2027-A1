@@ -1,5 +1,5 @@
 /// The main parser
-main = { SOI ~ " "* ~ expression ~ " "* ~ EOI }
+main = { SOI ~ (" " | "\n" | "\t")* ~ expression ~ (" " | "\n" | "\t")* ~ EOI }
 
 /// An identifier for an action.
 action = { (ASCII_ALPHA_LOWER | "_") ~ (ASCII_ALPHA_LOWER | "_" | ASCII_DIGIT)* }
