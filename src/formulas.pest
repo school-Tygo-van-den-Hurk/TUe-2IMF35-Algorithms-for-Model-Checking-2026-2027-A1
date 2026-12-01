@@ -1,5 +1,13 @@
+/// A line that is supposed to be ignored by the parser.
+comment = _{ "%" ~ (!"\n" ~ ANY)* ~ "\n" }
+
 /// The main parser
-main = { SOI ~ (" " | "\n" | "\t")* ~ expression ~ (" " | "\n" | "\t")* ~ EOI }
+main = { SOI 
+    ~ (comment | " " | "\n" | "\t")* 
+    ~ expression 
+    ~ (comment | " " | "\n" | "\t")*
+    ~ EOI
+}
 
 /// An identifier for an action.
 action = { (ASCII_ALPHA_LOWER | "_") ~ (ASCII_ALPHA_LOWER | "_" | ASCII_DIGIT)* }

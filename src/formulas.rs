@@ -76,6 +76,10 @@ impl<'a> Formula<'a> {
         let rule = expression.as_rule();
         match rule {
 
+            Rule::comment => todo!(
+                "concrete expression only, no comments"
+            ),
+
             Rule::EOI => unreachable!(
                 "concrete expression only, no end of input"
             ),
