@@ -5,6 +5,7 @@
         "deadnix",
         "direnv",
         "edolstra",
+        "fixedbitset",
         "gitlint",
         "Hurk",
         "nixfmt",
