@@ -29,7 +29,10 @@ fn check_emerson_lei<'a>(lts: &StateMachine<'a>, formula: &Formula<'a>) -> Check
     init_env(formula, lts.number_of_states(), &mut env);
 
     let satisfying_states = eval_el(lts, formula, &mut env, None, &mut iterations);
-    let initial_state_satisfies = satisfying_states[lts.initial_state()];
+    let initial_state_satisfies = satisfying_states
+        .get(lts.initial_state())
+        .copied()
+        .unwrap_or_default();
 
     CheckResult {
         satisfying_states,
@@ -46,7 +49,7 @@ fn eval_el<'a>(
     iterations: &mut usize,
 ) -> StateSet {
     match formula {
-        Formula::FixedPoint { identifier } => env[identifier].clone(),
+        Formula::FixedPoint { identifier } => env.get(identifier).cloned().unwrap_or_default(),
         Formula::True => vec![true; lts.number_of_states()],
         Formula::False => vec![false; lts.number_of_states()],
         Formula::And { left, right } => {
@@ -66,8 +69,12 @@ fn eval_el<'a>(
             for s in 0..n {
                 if let Some(transitions) = lts.transitions().get(&s) {
                     for &(transition_action, t) in transitions {
-                        if transition_action == *action && inner_eval[t] {
-                            result[s] = true;
+                        if transition_action == *action
+                            && inner_eval.get(t).copied().unwrap_or_default()
+                        {
+                            if let Some(slot) = result.get_mut(s) {
+                                *slot = true;
+                            }
                             break;
                         }
                     }
@@ -82,8 +89,12 @@ fn eval_el<'a>(
             for s in 0..n {
                 if let Some(transitions) = lts.transitions().get(&s) {
                     for &(transition_action, t) in transitions {
-                        if transition_action == *action && !inner_eval[t] {
-                            result[s] = false;
+                        if transition_action == *action
+                            && !inner_eval.get(t).copied().unwrap_or_default()
+                        {
+                            if let Some(slot) = result.get_mut(s) {
+                                *slot = false;
+                            }
                             break;
                         }
                     }
@@ -98,12 +109,12 @@ fn eval_el<'a>(
             loop {
                 *iterations += 1;
                 let next = eval_el(lts, inner, env, Some(false), iterations);
-                if next == env[identifier] {
+                if env.get(identifier).is_some_and(|prev| next == *prev) {
                     break;
                 }
                 env.insert(identifier, next);
             }
-            env[identifier].clone()
+            env.get(identifier).cloned().unwrap_or_default()
         }
         Formula::Nu { identifier, inner } => {
             if enclosing_is_nu == Some(false) {
@@ -112,12 +123,12 @@ fn eval_el<'a>(
             loop {
                 *iterations += 1;
                 let next = eval_el(lts, inner, env, Some(true), iterations);
-                if next == env[identifier] {
+                if env.get(identifier).is_some_and(|prev| next == *prev) {
                     break;
                 }
                 env.insert(identifier, next);
             }
-            env[identifier].clone()
+            env.get(identifier).cloned().unwrap_or_default()
         }
     }
 }
@@ -150,5 +161,9 @@ pub fn satisfies_emerson_lei<'a>(
     initial_state: State,
 ) -> bool {
     let result = check_emerson_lei(state_machine, formula);
-    result.satisfying_states[initial_state]
+    result
+        .satisfying_states
+        .get(initial_state)
+        .copied()
+        .unwrap_or_default()
 }
