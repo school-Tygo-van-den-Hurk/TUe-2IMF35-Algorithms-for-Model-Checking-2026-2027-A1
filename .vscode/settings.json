@@ -18,6 +18,7 @@
         "orcid",
         "pagebreak",
         "pkgs",
+        "purs",
         "rustc",
         "shellcheck",
         "shfmt",
