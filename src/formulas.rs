@@ -73,10 +73,15 @@ impl<'a> Formula<'a> {
     fn from_expr_rule(
         expression: Pair<'a, Rule>,
     ) -> Self {
+        println!("{expression:?}");
         let rule = expression.as_rule();
         match rule {
 
-            Rule::comment => todo!(
+            Rule::WHITESPACE => unreachable!(
+                "concrete expression only, no whitespace"
+            ),
+
+            Rule::COMMENT => unreachable!(
                 "concrete expression only, no comments"
             ),
 
@@ -105,31 +110,53 @@ impl<'a> Formula<'a> {
 
             Rule::and | Rule::or => {
                 let mut inner = expression.into_inner();
-                let left = inner.next().expect("no left side in expression");
-                let left = left.into_inner().next().expect("no expression in left side");
-                let left = Box::new(Self::from_expr_rule(left));
-                let right = inner.next().expect("no right side in expression");
-                let right = right.into_inner().next().expect("no expression in right side");
-                let right = Box::new(Self::from_expr_rule(right));
+
+                let left_expression = inner
+                    .next()
+                    .expect("no left expression")
+                    .into_inner()
+                    .next()
+                    .expect("no expression in left side");
+
+                let right_expression = inner
+                    .next()
+                    .expect("no right expression")
+                    .into_inner()
+                    .next()
+                    .expect("no expression in right side");
+
+                let left = Box::new(Self::from_expr_rule(left_expression));
+                let right = Box::new(Self::from_expr_rule(right_expression));
+
                 if rule == Rule::or {
                     Self::Or { right, left }
                 } else {
                     Self::And { right, left }
                 }
-                
             },
 
-            Rule::diamond | Rule::square => {
-                let mut inner = expression.into_inner();
+            Rule::diamond | Rule::square => {                
+                let inner = expression.into_inner();
 
-                let action = inner.next().expect("no action in expression");
-                assert_eq!(action.as_rule(), Rule::action, "action is not an action: {action:?}");
-                let action = action.as_span().as_str();
+                let action = inner
+                    .find_first_tagged("action")
+                    .expect("no action tag in expression")
+                    .as_span()
+                    .as_str();
 
-                let inner = inner.next().expect("no sub-formula in expression");
-                assert_eq!(inner.as_rule(), Rule::expression, "inner is not an expression: {inner:?}");
-                let inner = inner.into_inner().next().expect("no expression in inner");
-                let inner = Box::new(Self::from_expr_rule(inner));
+                println!("ACTION: {action}");
+
+                let inner_expression = inner
+                    .find_first_tagged("expression")
+                    .expect("no expression tag in expression")
+                    .into_inner()
+                    .next()
+                    .expect("no expression in inner");
+
+                println!("EXPRESSION: {inner_expression}");
+
+                let formula = Self::from_expr_rule(inner_expression);
+                let inner = Box::new(formula);
                 
                 if rule == Rule::diamond {
                     Self::Diamond { action, inner }
@@ -139,21 +166,23 @@ impl<'a> Formula<'a> {
             },
 
             Rule::mu | Rule::nu => {
-                let mut inner = expression.into_inner();
+                let inner = expression.into_inner();
 
-                let identifier = inner.next().expect("no identifier in expression");
-                let identifier_rule = identifier.as_rule();
-                let identifier = identifier.as_span().as_str();
-                assert_eq!(
-                    identifier_rule,
-                    Rule::fixed_point,
-                    "identifier is not an fixed_point identifier: {identifier:?}"
-                );
+                let identifier = inner
+                    .find_first_tagged("fixed_point")
+                    .expect("no fixed point identifier in expression")
+                    .as_span()
+                    .as_str();
                 
-                let inner = inner.next().expect("no sub-formula in expression");
-                assert_eq!(inner.as_rule(), Rule::expression, "inner is not an expression: {inner:?}");
-                let inner = inner.into_inner().next().expect("no expression in inner");
-                let inner = Box::new(Self::from_expr_rule(inner));
+                let inner_expression = inner
+                    .find_first_tagged("expression")
+                    .expect("no expression tag in expression")
+                    .into_inner()
+                    .next()
+                    .expect("no expression in inner");
+
+                let formula = Self::from_expr_rule(inner_expression);
+                let inner = Box::new(formula);
 
                 if rule == Rule::mu {
                     Self::Mu { identifier, inner }
@@ -170,10 +199,24 @@ impl<'a> TryFrom<&'a str> for Formula<'a> {
     
     fn try_from(value: &'a str) -> Result<Self, Self::Error> {
         let parsed = Self::parse(value)?;
-        let main = parsed.into_iter().next().expect("no main pair in formula");
-        let formula = main.into_inner().next().expect("no expression in formula");
+
+        let main = parsed
+            .into_iter()
+            .next()
+            .expect("no main pair in formula");
+
+        let formula = main
+            .into_inner()
+            .find_first_tagged("expression")
+            .expect("no expression tag in formula");
+
         assert_eq!(formula.as_rule(), Rule::expression, "formula is not an expression");
-        let expression = formula.into_inner().next().expect("empty expression");
+
+        let expression = formula
+            .into_inner()
+            .next()
+            .expect("empty expression");
+
         Ok(Self::from_expr_rule(expression))
     }
 
@@ -186,8 +229,8 @@ impl<'a> fmt::Display for Formula<'a> {
             Formula::Or { right, left } => format!("({left}||{right})"),
             Formula::Diamond { action, inner } => format!("<{action}>{inner}"),
             Formula::Square { action, inner } => format!("[{action}]{inner}"),
-            Formula::Mu { identifier, inner } => format!("mu {identifier}.{inner})"),
-            Formula::Nu { identifier, inner } => format!("Mu {identifier}.{inner})"),
+            Formula::Mu { identifier, inner } => format!("mu {identifier}.{inner}"),
+            Formula::Nu { identifier, inner } => format!("nu {identifier}.{inner}"),
             Formula::FixedPoint { identifier } => identifier.to_string(),
             Formula::False => "false".into(),
             Formula::True => "true".into(),

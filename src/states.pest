@@ -1,35 +1,30 @@
-/// The main grammar for a state machine using the aldebaran format.
-main = { SOI ~ (" " | "\n" | "\t")* 
-    ~ aut_header 
-    ~ ((" " | "\n" | "\t")* ~ aut_edge)*
-    ~ (" " | "\n" | "\t")* 
-    ~ EOI
-}
+/// Tokens that are supposed to be ignored by the parser.
+WHITESPACE = _{ " " | "\n" | "\t" }
 
-/// A number representing the first state.
-first_state = { ASCII_DIGIT+ }
+/// A line that is supposed to be ignored by the parser.
+COMMENT = _{ "%" ~ (!"\n" ~ ANY)* }
+
+/// The main grammar for a state machine using the aldebaran format.
+main = { SOI ~ aut_header ~ aut_edge* ~ EOI }
+
+/// A number representing the initial state.
+initial_state = { ASCII_DIGIT+ }
 
 /// A number representing the number of transitions.
-nr_of_transitions = { ASCII_DIGIT+ }
+number_of_transitions = { ASCII_DIGIT+ }
 
 /// A number representing the number of states.
-nr_of_states = { ASCII_DIGIT+ }
+number_of_states = { ASCII_DIGIT+ }
+
+/// The `des` keyword.
+des = { "des" }
 
 /// The header describing the states.
 aut_header = {
-    "des" ~ " "* ~ "(" ~ " "* ~
-        first_state ~ " "* ~ "," ~ " "* ~
-        nr_of_transitions ~ " "* ~ "," ~ " "* ~
-        nr_of_states ~ " "* ~
-    ")"
-}
-
-/// An edge between 2 states.
-aut_edge = { 
-    "(" ~ " "* ~ 
-        start_state ~ " "* ~ "," ~ " "* ~
-        label ~ " "* ~ "," ~ " "* ~
-        end_state ~ " "* ~
+    des ~ "(" ~
+        #initial_state = initial_state ~ "," ~
+        #number_of_transitions = number_of_transitions ~ "," ~
+        #number_of_states = number_of_states ~
     ")"
 }
 
@@ -37,7 +32,16 @@ aut_edge = {
 start_state =  { ASCII_DIGIT+ }
 
 /// The label of the edge.
-label = { "\"" ~ (!"\"" ~ ANY)* ~ "\"" }
+label = { (!"\"" ~ ANY)* }
 
 /// The destination state of the edge.
 end_state = { ASCII_DIGIT+ }
+
+/// An edge between 2 states.
+aut_edge = { 
+    "(" ~ " "* ~ 
+        #start_state = start_state ~ "," ~
+        "\"" ~ #label = label ~ "\"" ~ "," ~
+        #end_state = end_state ~ 
+    ")"
+}

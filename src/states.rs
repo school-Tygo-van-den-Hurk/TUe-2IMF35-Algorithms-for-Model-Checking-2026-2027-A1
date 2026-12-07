@@ -52,7 +52,9 @@ impl<'a> StateMachine<'a> {
 
     /// Parse a string into a state space.
     #[allow(unused, dead_code)]
-    pub fn parse<'input>(input: &'input str) -> Result<Pairs<'input, Rule>, Error<Rule>> {
+    pub fn parse<'input>(
+        input: &'input str
+    ) -> Result<Pairs<'input, Rule>, Error<Rule>> {
         <Self as ::pest::Parser<Rule>>::parse(Rule::main, input)
     }
 
@@ -66,15 +68,30 @@ fn add_transition<'a>(
     transitions: &mut Edges<'a>,
     transition: Pair<'a, Rule>,
 ) {
-    let mut inner = transition.into_inner();
+    let inner = transition.into_inner();
 
-    let from = inner.next().unwrap().as_str().parse::<State>().unwrap();
-    let label = inner.next().unwrap().as_str().trim_matches('"');
-    let to = inner.next().unwrap().as_str().parse::<State>().unwrap();
+    let start_state = inner
+        .find_first_tagged("start_state")
+        .expect("no `start_state` tag found")
+        .as_str()
+        .parse::<State>()
+        .expect("could not parse `start_state`");
 
-    transitions.entry(from)
+    let label = inner
+        .find_first_tagged("label")
+        .expect("no `label` tag found")
+        .as_str();
+
+    let end_state = inner
+        .find_first_tagged("end_state")
+        .expect("no `end_state` tag found")
+        .as_str()
+        .parse::<State>()
+        .expect("could not parse `end_state`");
+
+    transitions.entry(start_state)
         .or_default()
-        .insert((label, to));
+        .insert((label, end_state));
 }
 
 impl<'a> TryFrom<&'a str> for StateMachine<'a> {
@@ -85,23 +102,26 @@ impl<'a> TryFrom<&'a str> for StateMachine<'a> {
         let main = parsed.into_iter().next().expect("no pair in main");
         let mut inner = main.into_inner();
         let aut_header = inner.next().unwrap();
-        let mut header = aut_header.into_inner();
+        let header = aut_header.into_inner();
         
         // Safe to unwrap because pest parsed it.
-        let initial_state = header.next()
-            .unwrap()
+        let initial_state = header
+            .find_first_tagged("initial_state")
+            .expect("no `initial_state` tag found")
+            .as_str()
+            .parse::<State>()
+            .unwrap();
+
+        let number_of_transitions = header
+            .find_first_tagged("number_of_transitions")
+            .expect("no `number_of_transitions` tag found")
             .as_str()
             .parse::<usize>()
             .unwrap();
 
-        let number_of_transitions = header.next()
-            .unwrap()
-            .as_str()
-            .parse::<usize>()
-            .unwrap();
-
-        let number_of_states = header.next()
-            .unwrap()
+        let number_of_states = header
+            .find_first_tagged("number_of_states")
+            .expect("no `number_of_states` tag found")
             .as_str()
             .parse::<usize>()
             .unwrap();
