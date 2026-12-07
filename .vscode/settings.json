@@ -1,5 +1,6 @@
 {
     "cSpell.words": [
+        "Anseaume",
         "cachix",
         "convco",
         "deadnix",
@@ -24,6 +25,7 @@
         "stdenv",
         "texttt",
         "thiserror",
+        "toplevel",
         "treefmt",
         "Tygo",
         "typst",
