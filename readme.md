@@ -178,6 +178,6 @@ problems 1 and 2 below, **in the excel file**:
 [aldebaran]: https://www.mcrl2.org/web/user_manual/tools/lts.html
 [test_cases]: https://timw.win.tue.nl/downloads/amc/testcases.tar.bz2
 [4]: https://timw.win.tue.nl/downloads/amc/dining.tar.bz2
-[5]: https://timw.win.tue.nl/downloads/amc/fmcad2004.pdf6
+[5]: https://timw.win.tue.nl/downloads/amc/fmcad2004.pdf
 [6]: https://timw.win.tue.nl/downloads/amc/ccp.tar.bz2
 [7]: https://timw.win.tue.nl/downloads/amc/boardgame.tar.bz2
