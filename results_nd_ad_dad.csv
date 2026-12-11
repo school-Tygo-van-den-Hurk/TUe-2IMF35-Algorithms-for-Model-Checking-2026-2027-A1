@@ -1,0 +1,10 @@
+Formula,Nesting Depth,Alternation Depth,Dependent Alternation Depth
+invariantly_possibly_eat,2,2,1
+invariantly_plato_starves,2,1,1
+invariantly_inevitably_eat,2,2,1
+plato_infinitely_often_can_eat,2,2,2
+infinite_run_no_access,1,1,1
+infinitely_often_exclusive,2,2,2
+invariantly_eventually_fair_shared_access,3,2,1
+invariantly_inevitably_exclusive_access,2,2,1
+invariantly_possibly_exclusive_access,2,2,1

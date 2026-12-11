@@ -22,7 +22,7 @@ pub struct CheckResult {
 type Env<'a> = HashMap<&'a str, StateSet>;
 
 /// Improved model checking algorithm by Emerson and Lei.
-fn check_emerson_lei<'a>(lts: &StateMachine<'a>, formula: &Formula<'a>) -> CheckResult {
+pub fn check_emerson_lei<'a>(lts: &StateMachine<'a>, formula: &Formula<'a>) -> CheckResult {
     let mut env: Env<'a> = HashMap::new();
     let mut iterations: usize = 0;
 

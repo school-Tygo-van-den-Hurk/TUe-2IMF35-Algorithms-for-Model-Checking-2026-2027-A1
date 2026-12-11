@@ -1,0 +1,21 @@
+﻿Formula,Model,Naive iterations,EL iterations,Naive holds,EL holds
+infinite_run_no_access,german_linear_2,27,27,Y,Y
+infinitely_often_exclusive,german_linear_2,25,25,Y,Y
+invariantly_eventually_fair_shared_access,german_linear_2,25,25,Y,Y
+invariantly_inevitably_exclusive_access,german_linear_2,352,352,N,N
+invariantly_possibly_exclusive_access,german_linear_2,25,25,Y,Y
+infinite_run_no_access,german_linear_3,42,42,Y,Y
+infinitely_often_exclusive,german_linear_3,29,29,Y,Y
+invariantly_eventually_fair_shared_access,german_linear_3,29,29,Y,Y
+invariantly_inevitably_exclusive_access,german_linear_3,546,546,N,N
+invariantly_possibly_exclusive_access,german_linear_3,29,29,Y,Y
+infinite_run_no_access,german_linear_4,58,58,Y,Y
+infinitely_often_exclusive,german_linear_4,33,33,Y,Y
+invariantly_eventually_fair_shared_access,german_linear_4,33,33,Y,Y
+invariantly_inevitably_exclusive_access,german_linear_4,780,780,N,N
+invariantly_possibly_exclusive_access,german_linear_4,33,33,Y,Y
+infinite_run_no_access,german_linear_5,74,74,Y,Y
+infinitely_often_exclusive,german_linear_5,37,37,Y,Y
+invariantly_eventually_fair_shared_access,german_linear_5,37,37,Y,Y
+invariantly_inevitably_exclusive_access,german_linear_5,1054,1054,N,N
+invariantly_possibly_exclusive_access,german_linear_5,37,37,Y,Y
