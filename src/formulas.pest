@@ -1,19 +1,17 @@
+/// Tokens that are supposed to be ignored by the parser.
+WHITESPACE = _{ " " | "\n" | "\t" }
+
 /// A line that is supposed to be ignored by the parser.
-comment = _{ "%" ~ (!"\n" ~ ANY)* ~ "\n" }
+COMMENT = _{ "%" ~ (!"\n" ~ ANY)* }
 
 /// The main parser
-main = { SOI 
-    ~ (comment | " " | "\n" | "\t")* 
-    ~ expression 
-    ~ (comment | " " | "\n" | "\t")*
-    ~ EOI
-}
+main = { SOI ~ #expression = expression ~ EOI }
 
 /// An identifier for an action.
-action = { (ASCII_ALPHA_LOWER | "_") ~ (ASCII_ALPHA_LOWER | "_" | ASCII_DIGIT)* }
+action = @{ (ASCII_ALPHA_LOWER | "_") ~ (ASCII_ALPHA_LOWER | "_" | ASCII_DIGIT)* }
 
 /// An identifier for a fixed point.
-fixed_point = { ASCII_ALPHA_UPPER }
+fixed_point = @{ ASCII_ALPHA_UPPER }
 
 /// The constant `False`.
 False = { "false" }
@@ -22,20 +20,48 @@ False = { "false" }
 True = { "true" }
 
 /// An and expression `&&`.
-and = { "(" ~ " "* ~ expression ~ " "* ~ "&&" ~ " "* ~ expression ~ " "* ~ ")" }
+and = { "(" ~ 
+    #left = expression ~ 
+    "&&" ~ 
+    #right = expression ~
+    ")"
+}
 
 /// An and expression `||`.
-or = { "(" ~ " "* ~ expression ~ " "* ~ "||" ~ " "* ~ expression ~ " "* ~ ")" }
+or = { "(" ~ 
+    #left = expression ~ 
+    "||" ~ 
+    #right = expression ~
+    ")"
+}
 
 /// The diamond modality: `<action>formula`.
-diamond = { "<" ~ " "* ~ action ~ " "* ~ ">" ~ " "* ~ expression }
+diamond = { 
+    "<" ~
+    #action = action ~
+    ">" ~ 
+    #expression = expression
+}
 
 /// The box modality: `[action]formula`. Called square because of rusts use of box.
-square = { "[" ~ " "* ~ action ~ " "* ~ "]" ~ " "* ~ expression }
+square = { 
+    "[" ~
+    #action = action ~
+    "]" ~ 
+    #expression = expression
+}
 
-mu = { "mu" ~ " "+ ~ fixed_point ~ "." ~ " "* ~ expression }
+mu = { "mu" ~
+    #fixed_point = fixed_point ~ 
+    "." ~ 
+    #expression = expression
+}
 
-nu = { "nu" ~ " "+ ~ fixed_point ~ "." ~ " "* ~ expression }
+nu = { "nu" ~
+    #fixed_point = fixed_point ~ 
+    "." ~ 
+    #expression = expression
+}
 
 /// An expression which may contain sub-expressions.
 expression = { True | False | fixed_point

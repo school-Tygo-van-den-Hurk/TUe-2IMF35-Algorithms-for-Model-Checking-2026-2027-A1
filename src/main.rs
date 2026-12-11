@@ -122,8 +122,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
 
             for formula in formulas {
-                println!("Checking formula: {}", formula.trim());
-
                 if args.print_timing {
                     let time = Local::now().format("%H:%M:%S%.9f");
                     println!("[{time}] Begin parsing formula");
@@ -133,7 +131,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let formula = match formula {
                     Ok(formula) => formula,
                     Err(error) => if ignore_formula_parse_error {
-                        println!("[WARNING]: not valid formula{error}");
+                        println!("[WARNING]: skipping invalid formula{error}");
                         continue;
                     } else {
                         println!("[ERROR]: not valid formula{error}");
@@ -146,7 +144,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     println!("[{time}] Done parsing formula");
                     println!("[{time}] Evaluating formula");
                 }
-                    
+                
+                println!("Checking formula: {formula}");
                 let evaluator = state_machine.eval()
                     .algorithm(algorithm.clone())
                     .formula(formula);
